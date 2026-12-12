@@ -40,18 +40,18 @@ export const EditorTextarea = memo(function EditorTextarea({
   }, [rev, content])
 
   useEffect(() => {
-    if (autoFocus) ref.current?.focus({ preventScroll: true })
+    if (autoFocus) ref.current?.focus()
   }, [autoFocus])
 
   useEffect(() => {
     if (focusRequestId === id) {
-      ref.current?.focus({ preventScroll: true })
+      ref.current?.focus()
       requestFocus(null)
     }
   }, [focusRequestId, id, requestFocus])
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key !== 'Tab' || e.ctrlKey || e.metaKey || e.altKey) return
+    if (e.shiftKey || e.key !== 'Tab' || e.ctrlKey || e.metaKey || e.altKey) return
     e.preventDefault()
     const el = e.currentTarget
     const { selectionStart, selectionEnd } = el

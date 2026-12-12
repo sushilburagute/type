@@ -12,3 +12,5 @@ Current release gates:
 Run `pnpm build && pnpm size` to enforce the bundle contract. Use a production build for profiling; development Strict Mode intentionally does extra work.
 
 The textarea owns keystrokes. Content reaches Zustand after a short debounce, statistics subscribe separately, and localStorage writes are coalesced. Programmatic edits increment an editor revision so only those operations resynchronize the textarea DOM.
+
+The blank editor uses CSS perspective and a single entrance animation. The native placeholder state hides it immediately on input, without waiting for a store update. Reduced motion skips the entrance. A solo editor skips comparison prefetch. Sorting reuses one lazy numeric collator, and statistics count matches without retaining arrays of words, sentences or lines.

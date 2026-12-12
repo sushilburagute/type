@@ -34,6 +34,21 @@ function buildCommands(): Command[] {
       },
     },
     {
+      id: 'duplicate-editor',
+      label: 'duplicate editor',
+      group: 'app',
+      keywords: ['clone', 'snapshot'],
+      run: () => {
+        if (!active) return
+        flushInput(active)
+        const doc = useEditorsStore.getState().editors[active]
+        if (!doc) return
+        const id = editors.addEditor({ content: doc.content, title: doc.title.slice(0, 35) + ' copy' })
+        if (id) ui.requestFocus(id)
+        else ui.pushToast('close an editor to make room for a copy')
+      },
+    },
+    {
       id: 'copy',
       label: 'copy active editor',
       group: 'app',

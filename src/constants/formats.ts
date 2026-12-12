@@ -9,7 +9,15 @@ import {
   toUpperCase,
 } from '@/utils/text/case'
 import { collapseSpaces, removeLineBreaks, trimText } from '@/utils/text/whitespace'
-import { dedupeLines, removeEmptyLines, reverseLines, sortLinesAsc, sortLinesDesc } from '@/utils/text/lines'
+import {
+  trimLines,
+  duplicateLines,
+  dedupeLines,
+  removeEmptyLines,
+  reverseLines,
+  sortLinesAsc,
+  sortLinesDesc,
+} from '@/utils/text/lines'
 import { addLineNumbers, dedentText, indentText, wrapInBackticks, wrapInQuotes } from '@/utils/text/wrap'
 import { base64Decode, base64Encode, jsonMinify, jsonPretty, urlDecode, urlEncode } from '@/utils/text/encode'
 
@@ -68,6 +76,14 @@ export const FORMATS: readonly FormatDef[] = [
   },
 
   // lines
+  { id: 'trim-lines', label: 'trim lines', group: 'lines', fn: trimLines, keywords: ['whitespace', 'strip'] },
+  {
+    id: 'duplicate-lines',
+    label: 'find duplicate lines',
+    group: 'lines',
+    fn: duplicateLines,
+    keywords: ['repeated', 'duplicates'],
+  },
   { id: 'trim', label: 'trim', group: 'lines', fn: trimText, keywords: ['whitespace', 'strip'] },
   {
     id: 'collapse-spaces',

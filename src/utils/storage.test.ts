@@ -184,7 +184,25 @@ describe('createDebouncedStorage', () => {
     expect(onError).toHaveBeenCalledWith(err)
   })
 
-  it('reports quota errors only once per instance', () => {
+  it('reports a new quota failure after a successful write', () => {
+    const storage = memoryStorage()
+    const fail = () => {
+      throw quotaError()
+    }
+    const spy = vi.spyOn(storage, 'setItem').mockImplementationOnce(fail)
+    const onSaved = vi.fn(),
+      onError = vi.fn()
+    const s = createDebouncedStorage({ storage, onError, onSaved })
+    for (const value of ['a', 'b', 'c']) {
+      if (value === 'c') spy.mockImplementationOnce(fail)
+      s.setItem('doc', value)
+      s.flush()
+    }
+    expect(onSaved).toHaveBeenCalledTimes(1)
+    expect(onError).toHaveBeenCalledTimes(2)
+  })
+
+  it('reports quota errors only once during repeated failures', () => {
     const storage = memoryStorage()
     vi.spyOn(storage, 'setItem').mockImplementation(() => {
       throw quotaError()

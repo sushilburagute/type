@@ -4,7 +4,6 @@ import { MAX_EDITORS } from '@/constants/limits'
 import { PlusIcon } from '@/components/ui/icons'
 import { track } from '@/utils/analytics'
 
-/** the slim strip at the right edge — a full-height plus. */
 export function AddEditorButton() {
   const count = useEditorsStore(selectEditorCount)
   const addEditor = useEditorsStore((s) => s.addEditor)
@@ -26,14 +25,15 @@ export function AddEditorButton() {
       disabled={full}
       aria-label={full ? `maximum ${MAX_EDITORS} editors` : 'new editor'}
       title={full ? `maximum ${MAX_EDITORS} editors` : 'new editor (ctrl+shift+n)'}
-      className="group flex w-12 shrink-0 items-center justify-center border-l border-line text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-fg sm:w-14"
+      className="group flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-accent px-2.5 text-xs font-bold text-accent-fg shadow-sm hover:brightness-110"
     >
       <PlusIcon
-        size={22}
+        size={16}
         weight="bold"
         aria-hidden
         className="transition-transform duration-200 group-hover:rotate-90"
       />
+      <span className="hidden sm:inline">new editor</span>
     </button>
   )
 }

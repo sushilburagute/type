@@ -3,7 +3,7 @@ import { useTheme } from '@/hooks/useTheme'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
 import { ensureFontLoaded } from '@/hooks/useFontLoader'
 import { initAnalyticsLazily } from '@/utils/analytics'
-import { editorsStorage } from '@/store/editors.store'
+import { editorsStorage, useEditorsStore } from '@/store/editors.store'
 import { useSettingsStore } from '@/store/settings.store'
 import { flushInput } from '@/hooks/useEditorContent'
 import { AppShell } from '@/components/app-shell/AppShell'
@@ -15,7 +15,7 @@ function prefetchOverlays(): () => void {
   let idleHandle: number | undefined
   const run = () => {
     void import('@/components/command-palette/CommandPalette')
-    void import('@/components/compare/CompareView')
+    if (useEditorsStore.getState().order.length > 1) void import('@/components/compare/CompareView')
   }
   const schedule = () => {
     idleHandle = window.requestIdleCallback ? window.requestIdleCallback(run) : window.setTimeout(run, 1500)

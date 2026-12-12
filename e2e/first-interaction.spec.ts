@@ -10,7 +10,9 @@ test.describe('first interaction', () => {
 
     // desktop autofocuses the textarea; a coarse pointer must not pop the keyboard unasked, so tap first
     if (isMobile) await focusEditor(page)
+    await expect(page.getByRole('button', { name: 'try a diff' })).toBeVisible()
     await page.keyboard.type('hello')
+    await expect(page.getByRole('button', { name: 'try a diff' })).toBeHidden()
 
     const textarea = page.getByRole('textbox').first()
     await expect(textarea).toHaveValue('hello')
@@ -58,4 +60,52 @@ test.describe('first interaction', () => {
       'page must not scroll horizontally',
     ).toBe(false)
   })
+})
+
+test('the sample opens an editable pair and stays out of populated workspaces', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'try a diff' }).click()
+  await expect(page.getByRole('dialog', { name: 'compare editors' })).toBeVisible()
+  const diff = page.getByTestId('diff-view')
+  const removed = diff.locator('[data-kind="remove"]').first()
+  const added = diff.locator('[data-kind="add"]').first()
+  await expect(removed).toBeVisible()
+  await expect(added).toBeVisible()
+  expect(await removed.evaluate((el) => el.clientHeight)).toBe(await added.evaluate((el) => el.clientHeight))
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('textbox').first()).toHaveValue(/Fish market/)
+  await expect(page.getByRole('textbox').last()).toHaveValue(/Tea ceremony/)
+  await expect(page.getByRole('button', { name: 'try a diff' })).toHaveCount(0)
+})
+
+test('a failed save warns until storage recovers', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'type:editors' && value.includes('blocked'))
+        throw new DOMException('full', 'QuotaExceededError')
+      original.call(this, key, value)
+    }
+  })
+  const input = page.getByRole('textbox').first()
+  await input.fill('blocked')
+  await expect(page.getByRole('alert')).toBeVisible()
+  await input.fill('saved')
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await page.reload()
+  await expect(input).toHaveValue('saved')
+})
+
+test('duplicate preserves pending text and focuses the new editor', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('textbox').fill('working draft')
+  await page.keyboard.press('Control+k')
+  await page.getByRole('combobox', { name: 'search commands' }).fill('duplicate editor')
+  await page.keyboard.press('Enter')
+  const copy = page.getByRole('textbox', { name: 'untitled copy' })
+  await expect(copy).toHaveValue('working draft')
+  await expect(copy).toBeFocused()
+  await copy.fill('edited')
+  await expect(page.getByRole('textbox').first()).toHaveValue('working draft')
 })

@@ -6,8 +6,9 @@ export type StorageErrorHandler = (error: unknown) => void
 export interface DebouncedStorageOptions {
   /** trailing debounce per key, defaults to STORAGE_DEBOUNCE_MS */
   delayMs?: number
-  /** called for every storage failure; quota errors are reported once per instance */
+  /** called for every storage failure; quota errors are reported once until a successful write */
   onError?: StorageErrorHandler
+  onSaved?: () => void
   /** defaults to window.localStorage */
   storage?: Storage
 }
@@ -62,6 +63,8 @@ export function createDebouncedStorage(options: DebouncedStorageOptions = {}): D
     try {
       const value = typeof pendingValue === 'function' ? pendingValue() : pendingValue
       target().setItem(name, value)
+      quotaReported = false
+      options.onSaved?.()
     } catch (e) {
       report(e)
     }

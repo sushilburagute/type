@@ -12,15 +12,17 @@ live at [type.sush.dev](https://type.sush.dev).
 
 - the first textarea is focused and typeable at first paint
 - up to 8 editors side by side, each with its own title
-- 26 formats in four groups: case, lines, wrap, encode (see [docs/formats.md](docs/formats.md))
+- 28 formats in four groups: case, lines, wrap, encode (see [docs/formats.md](docs/formats.md))
+- choose **try a diff** in a blank workspace to open two editable travel plans. the examples persist like other editors.
+- search for **duplicate editor** to copy the active text into a new editor before formatting
 - command palette (`mod+k`) that searches formats and app commands
 - compare any two editors with a git-style diff, split or unified, with word-level highlights
 - live stats: chars, words, lines, sentences, reading time
 - copy the whole editor in one click or one shortcut
 - system themes plus six VS Code-inspired palettes, with three accents and no flash on reload
 - mono, serif or sans editor font, loaded only when picked
-- everything persists in localStorage and survives a reload
-- keyboard first: every action has a shortcut, `?` lists them
+- editors and settings persist in localStorage. if saving fails, copy your text before leaving
+- press `?` outside text fields to see keyboard shortcuts
 
 ## keyboard shortcuts
 
@@ -61,7 +63,7 @@ google analytics 4 is optional and off by default. to turn it on, set `VITE_GA_M
 
 ## quick start
 
-requires node 20 or newer (`.nvmrc` says 24) and pnpm 10.
+requires node 24 or newer (`.nvmrc` says 24) and pnpm 12.4.1.
 
 ```sh
 git clone https://github.com/sushilburagute/type.git
@@ -73,21 +75,23 @@ pnpm dev
 
 ## scripts
 
-| script               | what it does                                        |
-| -------------------- | --------------------------------------------------- |
-| `pnpm dev`           | start the vite dev server                           |
-| `pnpm build`         | typecheck (`tsc -b`) then build to `dist/`          |
-| `pnpm preview`       | serve `dist/` on port 4173                          |
-| `pnpm lint`          | eslint                                              |
-| `pnpm format`        | prettier, write                                     |
-| `pnpm format:check`  | prettier, check only                                |
-| `pnpm typecheck`     | `tsc -b --noEmit`                                   |
-| `pnpm test`          | vitest, single run                                  |
-| `pnpm test:watch`    | vitest in watch mode                                |
-| `pnpm test:coverage` | vitest with v8 coverage and thresholds              |
-| `pnpm e2e`           | playwright against the production build (see below) |
-| `pnpm e2e:ui`        | playwright ui mode                                  |
-| `pnpm size`          | check the entry chunk against the bundle budget     |
+| script               | what it does                                            |
+| -------------------- | ------------------------------------------------------- |
+| `pnpm check`         | lint, format check, typecheck, coverage, build and size |
+| `pnpm build:e2e`     | build for Playwright with analytics disabled            |
+| `pnpm dev`           | start the vite dev server                               |
+| `pnpm build`         | typecheck (`tsc -b`) then build to `dist/`              |
+| `pnpm preview`       | serve `dist/` on port 4173                              |
+| `pnpm lint`          | eslint                                                  |
+| `pnpm format`        | prettier, write                                         |
+| `pnpm format:check`  | prettier, check only                                    |
+| `pnpm typecheck`     | `tsc -b --noEmit`                                       |
+| `pnpm test`          | vitest, single run                                      |
+| `pnpm test:watch`    | vitest in watch mode                                    |
+| `pnpm test:coverage` | vitest with v8 coverage and thresholds                  |
+| `pnpm e2e`           | playwright against the production build (see below)     |
+| `pnpm e2e:ui`        | playwright ui mode                                      |
+| `pnpm size`          | check the entry chunk against the bundle budget         |
 
 ## project layout
 
@@ -111,7 +115,7 @@ more in [docs/architecture.md](docs/architecture.md).
 
 ## stack
 
-vite 8, react 19, typescript (strict), tailwind css v4, zustand 5, jsdiff 9, vitest 5 with testing library, playwright, eslint flat config with prettier, pnpm 10. deployed on vercel as a static spa.
+vite 8, react 19, typescript (strict), tailwind css v4, zustand 5, jsdiff 9, vitest 5 with testing library, playwright, eslint flat config with prettier, pnpm 12.4.1. deployed on vercel as a static spa.
 
 ## deploying
 

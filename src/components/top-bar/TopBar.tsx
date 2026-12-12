@@ -4,6 +4,7 @@ import { flushInput } from '@/hooks/useEditorContent'
 import { track } from '@/utils/analytics'
 import { IconButton } from '@/components/ui/IconButton'
 import { EraserIcon, GitDiffIcon } from '@/components/ui/icons'
+import { AddEditorButton } from '@/components/add-editor-button/AddEditorButton'
 import { HeaderMenu } from '@/components/header-menu/HeaderMenu'
 
 export function TopBar() {
@@ -32,6 +33,7 @@ export function TopBar() {
       <h1 className="mr-auto text-2xl font-bold tracking-tight text-accent select-none sm:text-[28px]">
         type
       </h1>
+      <AddEditorButton />
       <IconButton
         icon={GitDiffIcon}
         label={count < 2 ? 'compare (open a second editor first)' : 'compare editors'}

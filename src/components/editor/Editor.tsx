@@ -3,6 +3,7 @@ import { selectActiveId, useEditorsStore } from '@/store/editors.store'
 import { cn } from '@/utils/cn'
 import { EditorTextarea } from '@/components/editor/EditorTextarea'
 import { EditorToolbar } from '@/components/editor-toolbar/EditorToolbar'
+import { EmptyEditor } from './EmptyEditor'
 import { EditorFooter } from '@/components/editor-footer/EditorFooter'
 
 export interface EditorProps {
@@ -36,7 +37,7 @@ export const Editor = memo(function Editor({ id, index, autoFocus = false }: Edi
       )}
     >
       <EditorToolbar id={id} title={title} />
-      <div className="min-h-0 flex-1">
+      <div className="editor-body relative min-h-0 flex-1">
         <EditorTextarea
           id={id}
           title={title}
@@ -45,6 +46,7 @@ export const Editor = memo(function Editor({ id, index, autoFocus = false }: Edi
           autoFocus={autoFocus}
           onFocus={onFocus}
         />
+        {index === 0 && <EmptyEditor id={id} />}
       </div>
       <EditorFooter id={id} />
     </section>

@@ -32,7 +32,7 @@ export function FormatMenu({ editorId }: FormatMenuProps) {
     const el = panel.current
     const width = el.offsetWidth
     const left = Math.max(8, Math.min(r.right - width, window.innerWidth - width - 8))
-    el.style.top = `${r.bottom + 6}px`
+    el.style.top = `${Math.max(8, Math.min(r.bottom + 6, window.innerHeight - el.offsetHeight - 8))}px`
     el.style.left = `${left}px`
   }
 
@@ -46,7 +46,7 @@ export function FormatMenu({ editorId }: FormatMenuProps) {
         role="menu"
         aria-label="formats"
         onToggle={onToggle}
-        className="anim-pop fixed inset-auto m-0 hidden max-w-[92vw] grid-cols-2 gap-x-6 gap-y-4 overflow-hidden rounded-xl border border-line bg-bg p-4 text-fg shadow-2xl sm:grid-cols-[repeat(4,max-content)] [&:popover-open]:grid"
+        className="anim-pop fixed inset-auto m-0 hidden max-h-[calc(100dvh-1rem)] max-w-[96vw] grid-cols-2 gap-x-2 gap-y-4 overflow-auto rounded-xl border border-line bg-bg p-4 text-fg shadow-2xl sm:grid-cols-[repeat(4,max-content)] sm:gap-x-6 [&:popover-open]:grid"
       >
         {FORMAT_GROUPS.map((group) => (
           <div key={group.id}>
@@ -63,7 +63,7 @@ export function FormatMenu({ editorId }: FormatMenuProps) {
                   >
                     <span>{f.label}</span>
                     {f.shortcut && (
-                      <span className="ml-auto">
+                      <span className="ml-auto hidden sm:inline">
                         <Kbd keys={getShortcut(f.shortcut as ShortcutId).keys} />
                       </span>
                     )}

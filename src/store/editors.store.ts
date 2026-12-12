@@ -5,7 +5,7 @@ import { FormatError } from '@/types/format'
 import { STORAGE_KEYS } from '@/constants/storage-keys'
 import { MAX_EDITORS } from '@/constants/limits'
 import { getFormat } from '@/constants/formats'
-import { createDebouncedStorage, safeJsonParse } from '@/utils/storage'
+import { createDebouncedStorage, isQuotaError, safeJsonParse } from '@/utils/storage'
 import { createId } from '@/utils/id'
 import { EDITORS_VERSION, migrateEditors, type PersistedEditors } from '@/store/migrations'
 import { useUiStore } from '@/store/ui.store'
@@ -46,8 +46,13 @@ function withDefaultEditor(state: PersistedEditors): PersistedEditors {
 }
 
 export const editorsStorage = createDebouncedStorage({
-  onError: () => {
-    useUiStore.getState().setStorageWarning('storage is full — your text will not persist across reloads')
+  onError: (error) => {
+    const reason = isQuotaError(error) ? 'storage full' : 'storage unavailable'
+    useUiStore.getState().setStorageWarning(reason + '. copy your text before leaving.')
+  },
+  onSaved: () => {
+    const ui = useUiStore.getState()
+    if (ui.storageWarning) ui.setStorageWarning(null)
   },
 })
 

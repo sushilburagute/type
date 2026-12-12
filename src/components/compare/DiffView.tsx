@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { Fragment, useMemo } from 'react'
 import { type DiffMode } from '@/types/settings'
 import { type DiffResult } from '@/types/diff'
 import { toSplit, toUnified } from '@/utils/diff'
@@ -33,17 +33,13 @@ export function DiffView({ result, mode }: DiffViewProps) {
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 py-2">
-          <div className="min-w-0 border-r border-line">
-            {split.map((row, i) => (
-              <DiffLine key={i} line={row.left} side="left" />
-            ))}
-          </div>
-          <div className="min-w-0">
-            {split.map((row, i) => (
-              <DiffLine key={i} line={row.right} side="right" />
-            ))}
-          </div>
+        <div className="grid grid-cols-2 py-2 [&>*:nth-child(odd)]:border-r [&>*:nth-child(odd)]:border-line">
+          {split.map((row, i) => (
+            <Fragment key={i}>
+              <DiffLine line={row.left} side="left" />
+              <DiffLine line={row.right} side="right" />
+            </Fragment>
+          ))}
         </div>
       )}
     </div>

@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 
 /**
  * e2e runs against the production build served by `vite preview` on :4173 — never the dev server.
- * run `pnpm build` first (ci does it in the `check` job and hands `dist` over as an artifact).
+ * run `pnpm build:e2e` first (ci does it in the `check` job and hands `dist` over as an artifact).
  */
 export default defineConfig({
   testDir: './e2e',
