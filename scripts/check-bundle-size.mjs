@@ -1,10 +1,10 @@
 // fails the build when the entry chunk grows past the budget. run after `vite build`.
 // react 19 + react-dom + scheduler account for roughly 70 kb gzipped of the entry; app code is the rest.
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { appendFileSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
-const BUDGET_KB = Number(process.env.BUNDLE_BUDGET_KB ?? 95)
+const BUDGET_KB = Number(process.env.BUNDLE_BUDGET_KB ?? 80)
 const dir = join(process.cwd(), 'dist', 'assets')
 
 let entries
@@ -15,7 +15,18 @@ try {
   process.exit(1)
 }
 
-let failed = false
+if (entries.length !== 1) throw Error('expected a single application entry')
+const html = readFileSync(join(dir, '../index.html'), 'utf8')
+const startup = [...html.matchAll(/(?:href|src)="\/assets\/([^"]+\.js)"/g)].map((m) => m[1])
+const total = startup.reduce((sum, file) => sum + gzipSync(readFileSync(join(dir, file))).length, 0) / 1024
+if (!startup.includes(entries[0])) throw Error('entry missing from page')
+console.log('startup JS including preloads', total.toFixed(1), 'KiB gzip')
+if (process.env.GITHUB_STEP_SUMMARY)
+  appendFileSync(
+    process.env.GITHUB_STEP_SUMMARY,
+    'Startup JS including preloads · ' + total.toFixed(1) + ' KiB gzip\n',
+  )
+let failed = total > 104
 for (const file of entries) {
   const path = join(dir, file)
   const gz = gzipSync(readFileSync(path)).length / 1024
@@ -28,7 +39,7 @@ for (const file of entries) {
 }
 
 // the diff library must never end up in the entry chunk
-for (const file of entries) {
+for (const file of startup) {
   const src = readFileSync(join(dir, file), 'utf8')
   if (/diffWordsWithSpace|diffLines/.test(src)) {
     console.log(`FAIL ${file} contains jsdiff — it must stay in the lazy compare chunk`)

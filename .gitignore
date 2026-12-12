@@ -13,6 +13,8 @@ playwright-report
 test-results
 blob-report
 
+artifacts/
+.tmp/
 # editors / os
 .vscode/*
 !.vscode/extensions.json

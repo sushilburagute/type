@@ -1,3 +1,5 @@
+import { apply } from '@/features/format'
+import { openTools, undo } from '@/features/actions'
 import { useEffect } from 'react'
 import { useEditorsStore } from '@/store/editors.store'
 import { useSettingsStore } from '@/store/settings.store'
@@ -23,6 +25,7 @@ export function toggleTheme(origin?: { x: number; y: number }): void {
 
 /** the single keydown handler for the app. exported for tests. */
 export function handleShortcut(e: KeyboardEvent): void {
+  if (e.isComposing || e.defaultPrevented) return
   const ui = useUiStore.getState()
   const editors = useEditorsStore.getState()
   const key = e.key.toLowerCase()
@@ -30,13 +33,18 @@ export function handleShortcut(e: KeyboardEvent): void {
   const inEditable = isEditable(e.target)
 
   if (key === 'escape') {
-    if (ui.paletteOpen || ui.compareOpen || ui.shortcutsOpen) {
+    if (ui.focus && !ui.tool && !ui.paletteOpen && !ui.compareOpen && !ui.shortcutsOpen) {
+      ui.toggleFocus()
+      return
+    }
+    if (ui.tool || ui.paletteOpen || ui.compareOpen || ui.shortcutsOpen) {
       e.preventDefault()
       ui.closeOverlays()
     }
     return
   }
 
+  if (ui.tool || ui.compareOpen || ui.shortcutsOpen || (ui.paletteOpen && key !== '?' && key !== 'k')) return
   if (key === '?' && !mod && !e.altKey && !inEditable) {
     e.preventDefault()
     ui.setShortcutsOpen(!ui.shortcutsOpen)
@@ -54,6 +62,20 @@ export function handleShortcut(e: KeyboardEvent): void {
   }
 
   if (!mod) return
+  if (e.target instanceof HTMLTextAreaElement && (key === 'z' || key === 'y')) {
+    if (undo(key === 'y' || e.shiftKey)) e.preventDefault()
+    return
+  }
+  if (key === 'f' && !e.shiftKey) {
+    e.preventDefault()
+    openTools('find')
+    return
+  }
+  if (key === 'o' && !e.shiftKey) {
+    e.preventDefault()
+    openTools('files')
+    return
+  }
 
   if (key === 'k' && !e.shiftKey) {
     e.preventDefault()
@@ -113,7 +135,7 @@ export function handleShortcut(e: KeyboardEvent): void {
       const formatId = { u: 'uppercase', l: 'lowercase', t: 'title-case', j: 'json-pretty' }[key]!
       e.preventDefault()
       flushInput(active)
-      if (editors.applyFormat(active, formatId)) track('format', { id: formatId, via: 'shortcut' })
+      if (apply(active, formatId)) track('format', { id: formatId, via: 'shortcut' })
       return
     }
   }

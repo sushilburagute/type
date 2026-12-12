@@ -31,6 +31,22 @@ describe('editor interactions', () => {
     expect(screen.getByText('2 lines')).toBeInTheDocument()
   })
 
+  it('restores the selection and latest large draft after comparison', () => {
+    const id = useEditorsStore.getState().order[0]!
+    const original = 'x'.repeat(100001)
+    useEditorsStore.getState().replaceContent(id, original)
+    renderApp(<Editor id={id} index={0} />)
+    const input = screen.getByRole('textbox') as HTMLTextAreaElement
+    input.setSelectionRange(2, 7)
+    act(() => useUiStore.getState().setCompareOpen(true))
+    expect(input).toHaveValue('')
+    expect(useEditorsStore.getState().editors[id]?.content).toBe(original)
+    act(() => useEditorsStore.getState().replaceContent(id, original + ' merged'))
+    act(() => useUiStore.getState().setCompareOpen(false))
+    expect(input).toHaveValue(original + ' merged')
+    expect([input.selectionStart, input.selectionEnd]).toEqual([2, 7])
+  })
+
   it('protects pending input from the sample action', () => {
     const id = useEditorsStore.getState().order[0]!
     renderApp(<Editor id={id} index={0} />)

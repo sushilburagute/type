@@ -1,3 +1,5 @@
+import { route } from '@/features/route'
+import { openTools } from '@/features/actions'
 import { Kbd } from '@/components/ui/Kbd'
 import { GitDiffIcon } from '@/components/ui/icons'
 import { flushInput } from '@/hooks/useEditorContent'
@@ -33,16 +35,29 @@ export function EmptyEditor({ id }: { id: string }) {
           </span>
         ))}
       </div>
-      <p className="text-xl font-bold tracking-tight sm:text-2xl">type or paste here</p>
+      <p className="text-xl font-bold tracking-tight sm:text-2xl">{route?.[0] ?? 'type or paste here'}</p>
       <p className="mt-2 text-xs text-muted sm:text-sm">format, compare, and copy text locally.</p>
       <div className="mt-6 flex items-center gap-2 text-xs">
         <button type="button" onClick={() => useUiStore.getState().setPaletteOpen(true)}>
           commands <Kbd keys="mod+k" />
         </button>
-        <button type="button" onClick={tryCompare}>
-          <GitDiffIcon size={16} aria-hidden />
-          try a diff
-        </button>
+        {route && route[1] !== 'compare' ? (
+          <button
+            onClick={() => {
+              flushInput(id)
+              const s = useEditorsStore.getState()
+              if (!s.editors[id]?.content) s.replaceContent(id, route![2]!)
+              openTools()
+            }}
+          >
+            try example
+          </button>
+        ) : (
+          <button type="button" onClick={tryCompare}>
+            <GitDiffIcon size={16} aria-hidden />
+            try a diff
+          </button>
+        )}
       </div>
     </div>
   )

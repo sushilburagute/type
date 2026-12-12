@@ -8,12 +8,13 @@ export interface DebouncedStorageOptions {
   delayMs?: number
   /** called for every storage failure; quota errors are reported once until a successful write */
   onError?: StorageErrorHandler
-  onSaved?: () => void
+  onSaved?: (value: string) => void
   /** defaults to window.localStorage */
   storage?: Storage
 }
 
 export type DebouncedStorage = StateStorage & {
+  cancelPending(name: string): void
   flush(): void
   /** schedules expensive serialization for the end of the debounce window */
   setDeferredItem(name: string, createValue: () => string): void
@@ -64,7 +65,7 @@ export function createDebouncedStorage(options: DebouncedStorageOptions = {}): D
       const value = typeof pendingValue === 'function' ? pendingValue() : pendingValue
       target().setItem(name, value)
       quotaReported = false
-      options.onSaved?.()
+      options.onSaved?.(value)
     } catch (e) {
       report(e)
     }
@@ -88,6 +89,7 @@ export function createDebouncedStorage(options: DebouncedStorageOptions = {}): D
   }
 
   const api: DebouncedStorage = {
+    cancelPending: cancel,
     getItem(name) {
       try {
         return target().getItem(name)

@@ -1,0 +1,94 @@
+.tools[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  font-size: 13px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.tools .row,
+.tools nav {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+.tools nav {
+  border-bottom: 1px solid var(--line);
+  gap: 0.4rem;
+  padding-bottom: 0.75rem;
+}
+.tools p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.tools :is(button, select, input:not([type='checkbox'], [type='range'], [type='color'])) {
+  min-height: 36px;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  max-width: 100%;
+}
+.tools input:not([type]) {
+  flex: 1;
+  min-width: 9rem;
+}
+.tools input {
+  accent-color: var(--accent);
+}
+.tools label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.tools nav button {
+  border-color: transparent;
+  background: transparent;
+  padding: 0.4rem;
+}
+.tools button:hover,
+.tools button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+.tools .primary {
+  margin-left: auto;
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.tools .result {
+  overflow: auto;
+  min-height: 8rem;
+  max-height: 40dvh;
+  background: var(--surface-2);
+  border-radius: 10px;
+  padding: 1rem;
+}
+.tools pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tools td {
+  padding: 0.4rem;
+  border: 1px solid var(--line);
+}
+.tools tr:first-child {
+  font-weight: bold;
+}
+.tools .prose p {
+  color: inherit;
+}
+.tools .prose {
+  font: 16px/1.6 system-ui;
+  overflow-wrap: anywhere;
+}
+.tools .prose :is(h1, h2, h3) {
+  font-weight: bold;
+  font-size: 1.4em;
+}
+.tools .prose :is(ol, ul) {
+  list-style: revert;
+  padding-left: 1.4rem;
+}

@@ -1,3 +1,4 @@
+import type { Tab } from '@/features/actions'
 import { create } from 'zustand'
 import { MAX_TOASTS } from '@/constants/limits'
 
@@ -7,6 +8,10 @@ export interface Toast {
 }
 
 export interface UiState {
+  tool: Tab | null
+  focus: boolean
+  setTool: (tool: Tab | null) => void
+  toggleFocus: () => void
   paletteOpen: boolean
   compareOpen: boolean
   shortcutsOpen: boolean
@@ -33,6 +38,10 @@ let toastSeq = 0
 
 /** transient ui state — never persisted */
 export const useUiStore = create<UiState>()((set) => ({
+  tool: null,
+  focus: false,
+  setTool: (tool) => set({ tool }),
+  toggleFocus: () => set((s) => ({ focus: !s.focus })),
   paletteOpen: false,
   compareOpen: false,
   shortcutsOpen: false,
@@ -45,7 +54,7 @@ export const useUiStore = create<UiState>()((set) => ({
   setPaletteOpen: (paletteOpen) => set({ paletteOpen }),
   setCompareOpen: (compareOpen) => set({ compareOpen }),
   setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),
-  closeOverlays: () => set({ paletteOpen: false, compareOpen: false, shortcutsOpen: false }),
+  closeOverlays: () => set({ tool: null, paletteOpen: false, compareOpen: false, shortcutsOpen: false }),
   setCompare: (compareA, compareB) => set({ compareA, compareB }),
   requestFocus: (focusRequestId) => set({ focusRequestId }),
   pushToast: (message) =>

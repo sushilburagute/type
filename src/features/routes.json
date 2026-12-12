@@ -1,0 +1,11 @@
+{
+  "json-formatter": ["JSON formatter", "json pretty", "{\"name\":\"type\",\"local\":true}"],
+  "text-compare": ["Text comparison", "compare", "A quick brown fox\njumps over the fence"],
+  "base64-decoder": ["Base64 decoder", "base64 decode", "SGVsbG8sIHR5cGUh"],
+  "jwt-decoder": ["JWT decoder", "jwt decode", "eyJhbGciOiJub25lIn0.eyJzdWIiOiJkZW1vIn0."],
+  "case-converter": ["Case converter", "title case", "the quick brown fox"],
+  "remove-duplicate-lines": ["Duplicate line remover", "dedupe lines", "apricot\npear\napricot"],
+  "url-encoder": ["URL encoder", "url encode", "one & two"],
+  "markdown-preview": ["Markdown preview", "markdown preview", "# Notes\n\nA **local** draft."],
+  "regex-tester": ["Regex tester", "highlight matches", "item 12, item 24"]
+}

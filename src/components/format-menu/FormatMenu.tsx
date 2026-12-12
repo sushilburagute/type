@@ -1,7 +1,7 @@
 import { type ToggleEvent, useId, useRef } from 'react'
 import { FORMAT_GROUPS, getFormatsByGroup } from '@/constants/formats'
 import { getShortcut, type ShortcutId } from '@/constants/shortcuts'
-import { useEditorsStore } from '@/store/editors.store'
+import { apply as applyFormat } from '@/features/format'
 import { flushInput } from '@/hooks/useEditorContent'
 import { track } from '@/utils/analytics'
 import { IconButton } from '@/components/ui/IconButton'
@@ -17,12 +17,12 @@ export function FormatMenu({ editorId }: FormatMenuProps) {
   const popoverId = useId()
   const trigger = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
-  const applyFormat = useEditorsStore((s) => s.applyFormat)
 
   const apply = (formatId: string) => {
     flushInput(editorId)
     if (applyFormat(editorId, formatId)) track('format', { id: formatId, via: 'menu' })
     panel.current?.hidePopover()
+    document.getElementById('input-' + editorId)?.focus()
   }
 
   // popovers live in the top layer, so anchor the panel to the trigger by hand when it opens

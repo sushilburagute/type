@@ -2,6 +2,7 @@
 @import './theme.css';
 @import './fonts.css';
 @import './keycaps.css';
+@import './workspace.css';
 @import './transitions.css';
 
 /* dark variant keys off the resolved colour scheme set by the pre-hydration script */

@@ -37,6 +37,7 @@ function fontPreload(): Plugin {
 
 export default defineConfig(({ mode }) => ({
   define: mode === 'e2e' ? { 'import.meta.env.VITE_GA_MEASUREMENT_ID': JSON.stringify('') } : {},
+  worker: { format: 'es' },
   plugins: [tailwindcss(), react(), fontPreload()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
@@ -48,6 +49,7 @@ export default defineConfig(({ mode }) => ({
     reportCompressedSize: true,
   },
   test: {
+    maxWorkers: 4,
     environment: 'jsdom',
     globals: false,
     css: false,

@@ -2,9 +2,11 @@ import { type ShortcutDef } from '@/types/shortcut'
 
 /**
  * single source of truth for keyboard shortcuts.
- * 'mod' = ctrl on windows/linux, cmd on mac. never override plain mod+c/v/z/a or mod+shift+v/x/z.
+ * 'mod' = ctrl on windows/linux, cmd on mac. native undo is preserved unless a transformation can be reversed.
  */
 export const SHORTCUTS: readonly ShortcutDef[] = [
+  { id: 'find', label: 'find and replace', keys: 'mod+f', inEditor: true },
+  { id: 'files', label: 'open files', keys: 'mod+o', inEditor: true },
   { id: 'palette', label: 'command palette', keys: 'mod+k', inEditor: true },
   { id: 'new-editor', label: 'new editor', keys: 'mod+shift+n', inEditor: true },
   { id: 'close-editor', label: 'close active editor', keys: 'mod+shift+w', inEditor: true },

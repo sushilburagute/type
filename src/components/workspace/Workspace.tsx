@@ -16,7 +16,7 @@ export function Workspace() {
   return (
     <div className="flex min-h-0 flex-1">
       <div
-        className="grid min-h-0 min-w-0 flex-1 auto-rows-[minmax(16rem,1fr)] grid-cols-1 overflow-auto md:auto-cols-[minmax(22rem,1fr)] md:grid-flow-col md:auto-rows-auto md:grid-cols-none"
+        className="grid min-h-0 min-w-0 flex-1 auto-rows-[minmax(16rem,1fr)] grid-cols-1 overflow-auto md:flex"
         data-testid="workspace"
       >
         {order.map((id, i) => (
