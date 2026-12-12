@@ -1,5 +1,22 @@
 import { describe, it, expect } from 'vitest'
-import { dedupeLines, removeEmptyLines, reverseLines, sortLinesAsc, sortLinesDesc } from '@/utils/text/lines'
+import {
+  trimLines,
+  duplicateLines,
+  dedupeLines,
+  removeEmptyLines,
+  reverseLines,
+  sortLinesAsc,
+  sortLinesDesc,
+} from '@/utils/text/lines'
+
+it('trims each line without removing blank lines', () => {
+  expect(trimLines(' a  \r\n  \r\n\tb \n')).toBe('a\n\nb\n')
+})
+
+it('lists exact duplicates once in order of repetition', () => {
+  expect(duplicateLines('A\nb\nb\nA\nb\na\n')).toBe('b\nA\n')
+  expect(() => duplicateLines('A\na\n')).toThrow('no duplicate lines found')
+})
 
 describe('removeEmptyLines', () => {
   it.each([

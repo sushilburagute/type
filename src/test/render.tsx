@@ -14,6 +14,8 @@ export function resetStores(): void {
   useEditorsStore.setState({ editors: { [doc.id]: doc }, order: [doc.id], activeEditorId: doc.id })
   useSettingsStore.setState({ ...DEFAULT_SETTINGS })
   useUiStore.setState({
+    focus: false,
+    tool: null,
     paletteOpen: false,
     compareOpen: false,
     shortcutsOpen: false,

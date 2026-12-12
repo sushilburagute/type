@@ -11,7 +11,7 @@ include steps to reproduce, the browser and version, and the impact you see. you
 
 ## scope
 
-`type` is a static single-page app. there is no backend, no api, no accounts and no server-side storage. everything you type stays in your browser's localStorage under `type:editors` and `type:settings`, and nothing is sent anywhere by the app itself.
+`type` is a static single-page app. there is no backend, no api, no accounts and no server-side storage. the app stores text in localStorage and IndexedDB on the current origin. named snapshots persist independently of open editors. cached app assets live in Cache Storage. [storage and deletion](docs/workflows.md) covers both small and large workspaces.
 
 the only optional third-party request is google analytics, which loads only when the deploy sets `VITE_GA_MEASUREMENT_ID`, only after the first interaction, and never receives editor content.
 
@@ -25,7 +25,7 @@ things that are in scope:
 things that are out of scope:
 
 - issues that require a compromised browser, extension or device
-- localStorage being readable by other code on the same origin, which is by design of the platform
+- localStorage and IndexedDB being readable by other code on the same origin, which is by design of the platform
 
 ## supported versions
 

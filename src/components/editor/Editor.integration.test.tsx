@@ -1,10 +1,11 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Editor } from '@/components/editor/Editor'
-import { Workspace } from '@/components/workspace/Workspace'
+import { AppShell } from '@/components/app-shell/AppShell'
 import { ToastHost } from '@/components/toast/ToastHost'
 import { INPUT_DEBOUNCE_MS } from '@/constants/limits'
-import { useEditorsStore } from '@/store/editors.store'
+import { useUiStore } from '@/store/ui.store'
+import { editorsStorage, useEditorsStore } from '@/store/editors.store'
 import { renderApp, resetStores } from '@/test/render'
 
 describe('editor interactions', () => {
@@ -30,8 +31,71 @@ describe('editor interactions', () => {
     expect(screen.getByText('2 lines')).toBeInTheDocument()
   })
 
+  it('restores the selection and latest large draft after comparison', () => {
+    const id = useEditorsStore.getState().order[0]!
+    const original = 'x'.repeat(100001)
+    useEditorsStore.getState().replaceContent(id, original)
+    renderApp(<Editor id={id} index={0} />)
+    const input = screen.getByRole('textbox') as HTMLTextAreaElement
+    input.setSelectionRange(2, 7)
+    act(() => useUiStore.getState().setCompareOpen(true))
+    expect(input).toHaveValue('')
+    expect(useEditorsStore.getState().editors[id]?.content).toBe(original)
+    act(() => useEditorsStore.getState().replaceContent(id, original + ' merged'))
+    act(() => useUiStore.getState().setCompareOpen(false))
+    expect(input).toHaveValue(original + ' merged')
+    expect([input.selectionStart, input.selectionEnd]).toEqual([2, 7])
+  })
+
+  it('protects pending input from the sample action', () => {
+    const id = useEditorsStore.getState().order[0]!
+    renderApp(<Editor id={id} index={0} />)
+    fireEvent.input(screen.getByRole('textbox'), { target: { value: 'private draft' } })
+    fireEvent.click(screen.getByText('try a diff'))
+    expect(useEditorsStore.getState().editors[id]?.content).toBe('private draft')
+    expect(useEditorsStore.getState().order).toEqual([id])
+  })
+
+  it('selects the original and revision for the sample diff', () => {
+    const id = useEditorsStore.getState().order[0]!
+    renderApp(<Editor id={id} index={0} />)
+    fireEvent.click(screen.getByText('try a diff'))
+    expect(useUiStore.getState()).toMatchObject({
+      compareOpen: true,
+      compareA: id,
+      compareB: useEditorsStore.getState().order[1],
+    })
+    expect(useEditorsStore.getState().editors[id]?.content).toContain('Fish market')
+  })
+
+  it('keeps shift-tab available for navigation and tab for indentation', () => {
+    const id = useEditorsStore.getState().order[0]!
+    renderApp(<Editor id={id} index={0} />)
+    const input = screen.getByRole('textbox')
+    expect(fireEvent.keyDown(input, { key: 'Tab', shiftKey: true })).toBe(true)
+    expect(fireEvent.keyDown(input, { key: 'Tab' })).toBe(false)
+    expect(input).toHaveValue('  ')
+  })
+
+  it.each([
+    ['QuotaExceededError', 'storage full'],
+    ['SecurityError', 'storage unavailable'],
+  ])('recovers from %s', (name, message) => {
+    renderApp(<AppShell />)
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new DOMException('blocked', name)
+    })
+    act(() => editorsStorage.flush())
+    expect(screen.getByRole('alert')).toHaveTextContent(message)
+    act(() => {
+      useEditorsStore.getState().replaceContent(useEditorsStore.getState().order[0]!, 'saved')
+      editorsStorage.flush()
+    })
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
   it('adds, focuses, and closes editor columns', () => {
-    renderApp(<Workspace />)
+    renderApp(<AppShell />)
 
     fireEvent.click(screen.getByRole('button', { name: 'new editor' }))
 

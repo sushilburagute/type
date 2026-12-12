@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from 'react'
+import { type KeyboardEventHandler, type ReactNode, useEffect, useRef } from 'react'
 import { cn } from '@/utils/cn'
 
 export interface DialogProps {
@@ -6,11 +6,12 @@ export interface DialogProps {
   onClose: () => void
   label: string
   children: ReactNode
+  onKeyDown?: KeyboardEventHandler<HTMLDialogElement>
   className?: string
 }
 
 /** thin wrapper over native <dialog> so we get focus trapping, esc and a backdrop for free */
-export function Dialog({ open, onClose, label, children, className }: DialogProps) {
+export function Dialog({ open, onClose, label, children, className, onKeyDown }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -23,6 +24,7 @@ export function Dialog({ open, onClose, label, children, className }: DialogProp
   return (
     <dialog
       ref={ref}
+      onKeyDown={onKeyDown}
       aria-label={label}
       onClose={onClose}
       onClick={(e) => {

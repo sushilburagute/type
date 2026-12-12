@@ -3,6 +3,7 @@ import { selectActiveId, useEditorsStore } from '@/store/editors.store'
 import { cn } from '@/utils/cn'
 import { EditorTextarea } from '@/components/editor/EditorTextarea'
 import { EditorToolbar } from '@/components/editor-toolbar/EditorToolbar'
+import { EmptyEditor } from './EmptyEditor'
 import { EditorFooter } from '@/components/editor-footer/EditorFooter'
 
 export interface EditorProps {
@@ -31,12 +32,39 @@ export const Editor = memo(function Editor({ id, index, autoFocus = false }: Edi
       data-editor-id={id}
       data-active={isActive || undefined}
       className={cn(
-        'anim-col relative flex min-h-0 min-w-0 flex-col border-l-2 border-line transition-colors duration-200',
+        index > 0 && 'anim-col',
+        'relative flex min-h-0 min-w-0 flex-col border-l-2 border-line transition-colors duration-200',
         isActive && 'border-l-accent',
       )}
     >
+      {index > 0 && (
+        <button
+          aria-label={'resize editor ' + (index + 1)}
+          title="drag or use arrow keys to resize · double-click to reset"
+          className="splitter"
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId)
+          }}
+          onPointerMove={(e) => {
+            if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
+            const prev = e.currentTarget.parentElement?.previousElementSibling as HTMLElement | null
+            if (prev) prev.style.width = Math.max(300, e.clientX - prev.getBoundingClientRect().left) + 'px'
+          }}
+          onDoubleClick={(e) => {
+            const prev = e.currentTarget.parentElement?.previousElementSibling as HTMLElement | null
+            if (prev) prev.style.removeProperty('width')
+          }}
+          onKeyDown={(e) => {
+            const prev = e.currentTarget.parentElement?.previousElementSibling as HTMLElement | null
+            if (prev && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+              e.preventDefault()
+              prev.style.width = Math.max(300, prev.offsetWidth + (e.key === 'ArrowRight' ? 30 : -30)) + 'px'
+            }
+          }}
+        />
+      )}
       <EditorToolbar id={id} title={title} />
-      <div className="min-h-0 flex-1">
+      <div className="editor-body relative min-h-0 flex-1">
         <EditorTextarea
           id={id}
           title={title}
@@ -45,6 +73,7 @@ export const Editor = memo(function Editor({ id, index, autoFocus = false }: Edi
           autoFocus={autoFocus}
           onFocus={onFocus}
         />
+        {index === 0 && <EmptyEditor id={id} />}
       </div>
       <EditorFooter id={id} />
     </section>

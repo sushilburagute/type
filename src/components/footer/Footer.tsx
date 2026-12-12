@@ -7,8 +7,8 @@ export const REPO_URL = 'https://github.com/sushilburagute/type'
 export function Footer() {
   const warning = useUiStore((s) => s.storageWarning)
   return (
-    <footer className="grid h-9 shrink-0 grid-cols-[1fr_auto] items-center border-t border-line px-4 text-[11px] text-muted sm:grid-cols-[1fr_auto_1fr]">
-      <span>
+    <footer className="grid min-h-9 shrink-0 grid-cols-[1fr_auto] items-center border-t border-line px-4 text-[11px] text-muted sm:grid-cols-[1fr_auto_1fr]">
+      <span className={warning ? 'hidden sm:inline' : undefined}>
         made by{' '}
         <a
           href={PORTFOLIO_URL}
@@ -20,8 +20,8 @@ export function Footer() {
         </a>
       </span>
       {warning && (
-        <span role="alert" className="hidden items-center gap-1 text-accent sm:inline-flex">
-          <WarningIcon size={12} weight="bold" aria-hidden />
+        <span role="alert" className="flex items-center gap-1 text-fg">
+          <WarningIcon className="shrink-0 text-accent" size={14} weight="bold" aria-hidden />
           {warning}
         </span>
       )}

@@ -1,5 +1,6 @@
 import { type KeyboardEvent, memo, useEffect, useLayoutEffect, useRef } from 'react'
 import { useEditorContent } from '@/hooks/useEditorContent'
+import { useEditorsStore } from '@/store/editors.store'
 import { useUiStore } from '@/store/ui.store'
 
 export interface EditorTextareaProps {
@@ -14,7 +15,7 @@ export interface EditorTextareaProps {
 }
 
 /**
- * plain <textarea>: zero javascript on the keystroke path, native undo/ime/selection, handles multi-mb pastes.
+ * plain <textarea>: native editing, IME and selection with debounced store commits.
  * uncontrolled — see useEditorContent for the debounced store commit.
  */
 export const EditorTextarea = memo(function EditorTextarea({
@@ -40,18 +41,40 @@ export const EditorTextarea = memo(function EditorTextarea({
   }, [rev, content])
 
   useEffect(() => {
-    if (autoFocus) ref.current?.focus({ preventScroll: true })
+    if (autoFocus) ref.current?.focus()
   }, [autoFocus])
 
   useEffect(() => {
     if (focusRequestId === id) {
-      ref.current?.focus({ preventScroll: true })
+      ref.current?.focus()
       requestFocus(null)
     }
   }, [focusRequestId, id, requestFocus])
 
+  // Chromium still traverses the native textarea's line nodes when its parent is hidden.
+  // Release large documents while a modal diff owns the screen. The store has been flushed.
+  const comparing = useUiStore((s) => s.compareOpen)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!comparing || !el || el.value.length < 100000) return
+    flush()
+    const { selectionStart, selectionEnd, scrollTop, scrollLeft } = el
+    el.value = ''
+    return () => {
+      const saved = useEditorsStore.getState().editors[id]
+      if (!saved) return
+      el.value = saved.content
+      el.setSelectionRange(selectionStart, selectionEnd)
+      el.scrollTop = scrollTop
+      el.scrollLeft = scrollLeft
+    }
+  }, [comparing, id, flush, rev])
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key !== 'Tab' || e.ctrlKey || e.metaKey || e.altKey) return
+    if (e.key === 'Escape') {
+      e.currentTarget.blur()
+      return
+    }
+    if (e.shiftKey || e.key !== 'Tab' || e.ctrlKey || e.metaKey || e.altKey) return
     e.preventDefault()
     const el = e.currentTarget
     const { selectionStart, selectionEnd } = el
@@ -61,6 +84,7 @@ export const EditorTextarea = memo(function EditorTextarea({
 
   return (
     <textarea
+      id={'input-' + id}
       ref={ref}
       aria-label={title}
       defaultValue={content}
@@ -72,6 +96,14 @@ export const EditorTextarea = memo(function EditorTextarea({
       wrap="soft"
       placeholder="type or paste here…"
       onInput={(e) => onInput(e.currentTarget.value)}
+      onPointerMove={(e) => {
+        if (e.pointerType === 'mouse' && !e.currentTarget.value)
+          e.currentTarget.parentElement?.style.setProperty(
+            '--tilt',
+            (e.clientX / window.innerWidth - 0.5) * 8 + 'deg',
+          )
+      }}
+      onPointerLeave={(e) => e.currentTarget.parentElement?.style.removeProperty('--tilt')}
       onBlur={flush}
       onFocus={onFocus}
       onKeyDown={onKeyDown}

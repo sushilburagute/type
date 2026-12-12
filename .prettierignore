@@ -2,5 +2,7 @@ dist
 coverage
 node_modules
 pnpm-lock.yaml
+artifacts
+.tmp
 playwright-report
 test-results

@@ -1,9 +1,11 @@
+import { openTools } from '@/features/actions'
 import { selectEditorCount, selectHasAnyContent, useEditorsStore } from '@/store/editors.store'
 import { useUiStore } from '@/store/ui.store'
 import { flushInput } from '@/hooks/useEditorContent'
 import { track } from '@/utils/analytics'
 import { IconButton } from '@/components/ui/IconButton'
 import { EraserIcon, GitDiffIcon } from '@/components/ui/icons'
+import { AddEditorButton } from '@/components/add-editor-button/AddEditorButton'
 import { HeaderMenu } from '@/components/header-menu/HeaderMenu'
 
 export function TopBar() {
@@ -32,6 +34,13 @@ export function TopBar() {
       <h1 className="mr-auto text-2xl font-bold tracking-tight text-accent select-none sm:text-[28px]">
         type
       </h1>
+      <button
+        className="mr-1 rounded-lg border border-line px-3 py-1.5 text-xs hover:bg-surface-2"
+        onClick={() => openTools()}
+      >
+        tools
+      </button>
+      <AddEditorButton />
       <IconButton
         icon={GitDiffIcon}
         label={count < 2 ? 'compare (open a second editor first)' : 'compare editors'}

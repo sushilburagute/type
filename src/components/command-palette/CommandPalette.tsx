@@ -1,3 +1,6 @@
+import { compareClipboard, notify, openTools, restore, tabs, undo } from '@/features/actions'
+import { apply } from '@/features/format'
+import { range } from '@/features/history'
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { FORMATS } from '@/constants/formats'
 import { useEditorsStore } from '@/store/editors.store'
@@ -31,6 +34,21 @@ function buildCommands(): Command[] {
       run: () => {
         const id = editors.addEditor()
         if (id) ui.requestFocus(id)
+      },
+    },
+    {
+      id: 'duplicate-editor',
+      label: 'duplicate editor',
+      group: 'app',
+      keywords: ['clone', 'snapshot'],
+      run: () => {
+        if (!active) return
+        flushInput(active)
+        const doc = useEditorsStore.getState().editors[active]
+        if (!doc) return
+        const id = editors.addEditor({ content: doc.content, title: doc.title.slice(0, 35) + ' copy' })
+        if (id) ui.requestFocus(id)
+        else ui.pushToast('close an editor to make room for a copy')
       },
     },
     {
@@ -84,11 +102,39 @@ function buildCommands(): Command[] {
     run: () => {
       if (!active) return
       flushInput(active)
-      if (editors.applyFormat(active, f.id)) track('format', { id: f.id, via: 'palette' })
+      ui.requestFocus(active)
+      if (apply(active, f.id)) track('format', { id: f.id, via: 'palette' })
     },
   }))
 
-  return [...formats, ...app]
+  const extra: Command[] = [
+    ...tabs.map((tab) => ({
+      id: tab,
+      label: tab === 'find' ? 'find and replace' : tab,
+      group: 'tools',
+      keywords: [],
+      run: () => openTools(tab),
+    })),
+    { id: 'reopen', label: 'restore closed editor', group: 'app', keywords: ['reopen'], run: restore },
+    {
+      id: 'clipboard',
+      label: 'compare with clipboard',
+      group: 'app',
+      keywords: ['paste'],
+      run: compareClipboard,
+    },
+    { id: 'focus', label: 'toggle focus mode', group: 'app', keywords: ['zen'], run: ui.toggleFocus },
+    ...['undo', 'redo'].map((label, i) => ({
+      id: label,
+      label: label + ' transformation',
+      group: 'app',
+      keywords: [],
+      run: () => {
+        if (!undo(i === 1)) notify('nothing to ' + label)
+      },
+    })),
+  ]
+  return [...formats, ...app, ...extra]
 }
 
 function matches(cmd: Command, q: string): boolean {
@@ -117,6 +163,19 @@ export default function CommandPalette() {
     listRef.current?.children[cursor]?.scrollIntoView({ block: 'nearest' })
   }, [cursor])
 
+  const selected = FORMATS.find((f) => f.id === results[cursor]?.id)
+  const preview = useMemo(() => {
+    const s = useEditorsStore.getState()
+    const id = s.activeEditorId
+    const text = id && s.editors[id]?.content
+    if (!selected || !id || !text || text.length > 16000) return null
+    const { start, end } = range(id, text)
+    try {
+      return selected.fn(text.slice(start, end)).slice(0, 500)
+    } catch {
+      return null
+    }
+  }, [selected])
   const run = (cmd: Command) => {
     close()
     cmd.run()
@@ -173,6 +232,14 @@ export default function CommandPalette() {
           </li>
         ))}
       </ul>
+      {preview && (
+        <pre
+          aria-label="preview"
+          className="max-h-28 overflow-auto border-t border-line bg-surface-2 p-3 text-xs whitespace-pre-wrap"
+        >
+          {preview}
+        </pre>
+      )}
     </Dialog>
   )
 }

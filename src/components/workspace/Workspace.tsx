@@ -3,7 +3,6 @@ import { useShallow } from 'zustand/react/shallow'
 import { selectOrder, useEditorsStore } from '@/store/editors.store'
 import { COARSE_POINTER } from '@/hooks/useMediaQuery'
 import { Editor } from '@/components/editor/Editor'
-import { AddEditorButton } from '@/components/add-editor-button/AddEditorButton'
 
 /** editors side by side on wide screens, stacked on narrow. subscribes only to the id list. */
 export function Workspace() {
@@ -17,14 +16,13 @@ export function Workspace() {
   return (
     <div className="flex min-h-0 flex-1">
       <div
-        className="grid min-h-0 flex-1 auto-rows-fr grid-cols-1 md:auto-cols-fr md:grid-flow-col md:auto-rows-auto"
+        className="grid min-h-0 min-w-0 flex-1 auto-rows-[minmax(16rem,1fr)] grid-cols-1 overflow-auto md:flex"
         data-testid="workspace"
       >
         {order.map((id, i) => (
           <Editor key={id} id={id} index={i} autoFocus={id === autoFocusId} />
         ))}
       </div>
-      <AddEditorButton />
     </div>
   )
 }

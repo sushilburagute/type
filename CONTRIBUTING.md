@@ -4,7 +4,7 @@ thanks for helping with `type`. this file covers setup, conventions and what a p
 
 ## setup
 
-node 20 or newer (`.nvmrc` pins 24) and pnpm 10. the `packageManager` field in `package.json` pins the exact pnpm version.
+node 24 or newer (`.nvmrc` pins 24) and pnpm 12. the `packageManager` field in `package.json` pins the exact pnpm version.
 
 ```sh
 git clone https://github.com/sushilburagute/type.git
@@ -31,7 +31,7 @@ use [conventional commits](https://www.conventionalcommits.org/): `feat: add rev
 run the full check locally. ci runs the same thing.
 
 ```sh
-pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm size
+pnpm check
 ```
 
 ### end-to-end tests
@@ -39,11 +39,11 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm size
 playwright runs against the production build served by `vite preview`, never the dev server.
 
 ```sh
-pnpm exec playwright install chromium   # once
-pnpm build && pnpm e2e
+pnpm exec playwright install chromium firefox webkit   # once
+pnpm build:e2e && pnpm e2e
 ```
 
-`pnpm e2e:ui` opens the playwright ui for debugging a single spec.
+`pnpm build:e2e` disables analytics even with a local measurement ID. This keeps the network assertions reproducible. `pnpm e2e:ui` opens the playwright ui for debugging a single spec.
 
 ### coverage
 

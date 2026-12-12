@@ -18,7 +18,7 @@ export function EditorSelect({ label, value, onChange }: EditorSelectProps) {
         value={value}
         onChange={(event) => onChange(event.target.value)}
         aria-label={`editor ${label}`}
-        className="h-8 min-w-0 flex-1 rounded-md border border-line bg-bg px-2 text-sm"
+        className="h-8 min-w-0 flex-1 rounded-md border border-line bg-bg px-1 text-xs sm:px-2 sm:text-sm"
       >
         {order.map((id, index) => (
           <option key={id} value={id}>

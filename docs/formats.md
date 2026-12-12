@@ -34,34 +34,38 @@ line-based formats normalise `\r\n` / `\r` to `\n`, treat the text as a list of 
 
 ## current formats
 
-| id                   | label              | group  |
-| -------------------- | ------------------ | ------ |
-| `lowercase`          | lowercase          | case   |
-| `uppercase`          | uppercase          | case   |
-| `title-case`         | title case         | case   |
-| `sentence-case`      | sentence case      | case   |
-| `camel-case`         | camel case         | case   |
-| `snake-case`         | snake case         | case   |
-| `kebab-case`         | kebab case         | case   |
-| `trim`               | trim               | lines  |
-| `collapse-spaces`    | collapse spaces    | lines  |
-| `remove-empty-lines` | remove empty lines | lines  |
-| `remove-line-breaks` | remove line breaks | lines  |
-| `sort-asc`           | sort a→z           | lines  |
-| `sort-desc`          | sort z→a           | lines  |
-| `dedupe-lines`       | dedupe lines       | lines  |
-| `reverse-lines`      | reverse lines      | lines  |
-| `wrap-quotes`        | wrap in quotes     | wrap   |
-| `wrap-backticks`     | wrap in backticks  | wrap   |
-| `line-numbers`       | line numbers       | wrap   |
-| `indent`             | indent             | wrap   |
-| `dedent`             | dedent             | wrap   |
-| `url-encode`         | url encode         | encode |
-| `url-decode`         | url decode         | encode |
-| `base64-encode`      | base64 encode      | encode |
-| `base64-decode`      | base64 decode      | encode |
-| `json-pretty`        | json pretty        | encode |
-| `json-minify`        | json minify        | encode |
+| id                   | label                | group  |
+| -------------------- | -------------------- | ------ |
+| `lowercase`          | lowercase            | case   |
+| `uppercase`          | uppercase            | case   |
+| `title-case`         | title case           | case   |
+| `sentence-case`      | sentence case        | case   |
+| `camel-case`         | camel case           | case   |
+| `snake-case`         | snake case           | case   |
+| `kebab-case`         | kebab case           | case   |
+| `trim-lines`         | trim lines           | lines  |
+| `duplicate-lines`    | find duplicate lines | lines  |
+| `trim`               | trim                 | lines  |
+| `collapse-spaces`    | collapse spaces      | lines  |
+| `remove-empty-lines` | remove empty lines   | lines  |
+| `remove-line-breaks` | remove line breaks   | lines  |
+| `sort-asc`           | sort a→z             | lines  |
+| `sort-desc`          | sort z→a             | lines  |
+| `dedupe-lines`       | dedupe lines         | lines  |
+| `reverse-lines`      | reverse lines        | lines  |
+| `wrap-quotes`        | wrap in quotes       | wrap   |
+| `wrap-backticks`     | wrap in backticks    | wrap   |
+| `line-numbers`       | line numbers         | wrap   |
+| `indent`             | indent               | wrap   |
+| `dedent`             | dedent               | wrap   |
+| `url-encode`         | url encode           | encode |
+| `url-decode`         | url decode           | encode |
+| `base64-encode`      | base64 encode        | encode |
+| `base64-decode`      | base64 decode        | encode |
+| `json-pretty`        | json pretty          | encode |
+| `json-minify`        | json minify          | encode |
+
+**trim lines** removes whitespace at both ends of each line and keeps blank lines. **find duplicate lines** replaces the text with each exact duplicate once, ordered by its second occurrence. If there are no repeats, the original stays intact and a toast explains why. Use **duplicate editor** first to keep the original alongside the result.
 
 shortcuts: `uppercase`, `lowercase`, `title-case` and `json-pretty` are bound via `src/constants/shortcuts.ts`.
 

@@ -54,6 +54,8 @@ describe('FORMATS', () => {
       'camel-case',
       'snake-case',
       'kebab-case',
+      'trim-lines',
+      'duplicate-lines',
       'trim',
       'collapse-spaces',
       'remove-empty-lines',
