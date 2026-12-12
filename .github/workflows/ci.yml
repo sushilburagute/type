@@ -24,18 +24,52 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --audit-level high
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm typecheck
       - run: pnpm test:coverage
-      - run: pnpm build
+      - run: pnpm build:e2e
       - run: pnpm size
+      - run: pnpm licenses list --prod --json > licenses.json
+      - run: node scripts/licenses.mjs licenses.json
+      - run: node scripts/distribute.mjs --extension
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension-and-licenses
+          path: |
+            artifacts/type-extension.zip
+            licenses.json
 
       - uses: actions/upload-artifact@v4
         with:
           name: dist
           path: dist
           retention-days: 1
+
+  preview:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.VERCEL_PROJECT_ID != ''
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    environment: preview
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: .vercel/output/static
+      - run: |
+          echo '{"version":3}' > .vercel/output/config.json
+          url=$(npx --yes vercel deploy --prebuilt --token="$VERCEL_TOKEN")
+          echo "Preview $url" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
 
   e2e:
     needs: check
@@ -64,7 +98,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
 
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
 
       - run: pnpm e2e
         env:

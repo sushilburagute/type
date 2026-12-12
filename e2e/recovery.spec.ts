@@ -1,0 +1,37 @@
+import { expect, test } from '@playwright/test'
+import { waitForPersist } from './helpers'
+test('a stale tab cannot overwrite a newer draft', async ({ page, context }) => {
+  await page.goto('/')
+  const other = await context.newPage()
+  await other.goto('/')
+  await other.locator('textarea').waitFor()
+  await page.locator('textarea').fill('new draft')
+  await waitForPersist(page, 'new draft')
+  await expect(other.getByRole('alert')).toContainText('another tab')
+  await other.locator('textarea').fill('conflicting draft')
+  await other.reload()
+  await expect(other.locator('textarea')).toHaveValue('new draft')
+  await other.close()
+})
+test('invalid saved data is preserved', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => localStorage.setItem('type:editors', '{broken'))
+  await page.reload()
+  await expect(page.getByRole('alert')).toContainText('unreadable')
+  await page.locator('textarea').fill('temporary')
+  await page.reload()
+  expect(await page.evaluate(() => localStorage.getItem('type:editors'))).toBe('{broken')
+})
+test('patch export and one-line merge', async ({ page }) => {
+  await page.goto('/')
+  await page.getByText('try a diff').click()
+  const dialog = page.getByRole('dialog', { name: 'compare editors' })
+  const download = page.waitForEvent('download')
+  await dialog.getByText('export patch').click()
+  const file = await download
+  expect(file.suggestedFilename()).toBe('changes.patch')
+  await dialog.getByText('A → B').click()
+  await expect(dialog.getByText('1/1')).toBeVisible()
+  await dialog.getByText('A → B').click()
+  await expect(dialog.getByText('both editors have the same text')).toBeVisible()
+})

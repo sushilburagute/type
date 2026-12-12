@@ -6,6 +6,12 @@ all notable changes to `type` are recorded here. the format follows [keep a chan
 
 ### added
 
+- selection-aware formatting, undo and redo, closed editor recovery, resizable panes and focus mode
+- local tools for regex, structured text, files, snapshots, custom appearance and optional sound
+- comparison filters, keyboard navigation, line transfers, patch downloads and virtualized large diffs
+- nine tool routes, installable offline assets, a local Chromium extension build and file launch handling
+- property tests, visual baselines, accessibility checks, performance probes and cross-browser coverage
+
 - scratchpad editor: a plain, uncontrolled textarea that is focused and typeable at first paint
 - up to 8 editors side by side with inline-editable titles, add, clear and close
 - CSS 3D keycaps in the empty editor, an editable sample diff and a duplicate editor command
@@ -21,7 +27,7 @@ all notable changes to `type` are recorded here. the format follows [keep a chan
 - persistence of editors and settings in localStorage with debounced writes, flush on pagehide and a warning that clears after a successful save
 - pre-hydration script that applies the saved theme, accent and font before first paint
 - optional google analytics 4, loaded lazily after the first interaction, respecting do not track and never receiving editor content
-- bundle budget check (`pnpm size`) that fails when the entry chunk exceeds 95 kb gzipped or contains jsdiff
+- bundle budget check (`pnpm size`) that fails when the entry chunk exceeds 80 KiB gzipped or contains jsdiff
 - unit tests with coverage thresholds and playwright end-to-end tests against the production build
 - documentation: readme, contributing, security, architecture, formats, shortcuts, theming, performance
 

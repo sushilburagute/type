@@ -1,6 +1,6 @@
 # architecture
 
-`type` is a static single-page app: vite, react 19, zustand, a plain textarea and localStorage. this document explains how data moves through it, why it is shaped the way it is, and the conventions to keep when adding to it.
+`type` is a static single-page app: vite, react 19, zustand, a plain textarea, localStorage and IndexedDB. this document explains how data moves through it, why it is shaped the way it is, and the conventions to keep when adding to it.
 
 ## data flow
 
@@ -15,7 +15,7 @@ keystroke
 
 - the textarea is uncontrolled. react never re-renders it on a keystroke; the dom holds the value.
 - `useEditorContent` (`src/hooks/useEditorContent.ts`) collects input and commits to the store after `INPUT_DEBOUNCE_MS` (50 ms). it registers a flusher per editor so anything that reads the store (format, copy, compare) can call `flushInput(id)` first and never miss the last few keystrokes.
-- the editors store is persisted through `createDebouncedStorage` (`src/utils/storage.ts`), which defers JSON serialization, coalesces writes to the same key on a 300 ms trailing debounce (`STORAGE_DEBOUNCE_MS`), flushes pending input and storage on `visibilitychange: hidden` and `pagehide`, and reports `QuotaExceededError` once so the ui can show a warning while continuing in memory. reads are synchronous, so persisted text is available at mount.
+- small editor state is persisted through `createDebouncedStorage` (`src/utils/storage.ts`), which defers JSON serialization, coalesces writes to the same key on a 300 ms trailing debounce (`STORAGE_DEBOUNCE_MS`), flushes pending input and storage on `visibilitychange: hidden` and `pagehide`, and reports `QuotaExceededError` once so the ui can show a warning while continuing in memory. small drafts are read synchronously. Above one million characters the app stages a snapshot in IndexedDB and switches the localStorage pointer after that write succeeds. See [decisions](decisions.md).
 - the settings store writes to localStorage synchronously. it is tiny, and the pre-hydration script in `index.html` reads it before first paint, so the persisted shape `{ state: { theme, accent, font, diffMode } }` must stay stable.
 
 ## the `rev` counter
@@ -54,7 +54,7 @@ three zustand stores in `src/store/`.
 
 // ui.store.ts — not persisted
 {
-  paletteOpen, compareOpen, shortcutsOpen,
+  tool, focus, paletteOpen, compareOpen, shortcutsOpen,
   compareA, compareB,
   focusRequestId,
   toasts: { id, message }[],
@@ -65,7 +65,7 @@ three zustand stores in `src/store/`.
 
 editors are a normalised map plus an `order` array. typing in one editor changes only `editors[id]`; selectors for other editors return the same reference and those components do not re-render. `EditorFooter` selects only the content string. `MAX_EDITORS` (8) is enforced in `addEditor`. when the last editor is removed, or storage is empty on load, one `untitled` editor is created.
 
-`applyFormat` is a store action so the menu, the palette and the shortcut handler share one path and it can be tested without react. a `FormatError` is caught and shown as a toast; other errors are bugs and propagate.
+`applyFormat` is a store action so the menu, the palette and the shortcut handler share one path and it can be tested without react. a `FormatError` is caught and shown as a toast; unexpected failures show a generic toast.
 
 `migrations.ts` holds `migrateEditors` and `migrateSettings` with a version switch. bump the version and add a case when the persisted shape changes.
 
@@ -108,7 +108,7 @@ localStorage['type:settings']
 
 ## diff pipeline
 
-`src/utils/diff/` is pure and framework-free. it is imported only by the compare chunk.
+`src/utils/diff/` is pure and framework-free. the comparison worker and comparison view import it.
 
 ```
 computeDiff(a, b)
@@ -123,7 +123,7 @@ computeDiff(a, b)
         └─ toSplit(rows)   → SplitRow[]         two aligned columns
 ```
 
-`DiffView` picks `toUnified` or `toSplit` by `settings.diffMode`. above `DIFF_LINE_WARN_THRESHOLD` (5,000) rows the view shows a warning; there is no virtualisation in v1. the diff is memoised on deferred editor contents. fixtures in `src/utils/diff/__fixtures__/` cover identical, add-only, remove-only, modified, moved block, crlf vs lf, empty vs non-empty, trailing newline and unicode. an invariant test checks that the concatenated right-side rows equal `b`.
+`DiffView` picks `toUnified` or `toSplit` by `settings.diffMode`. above 1,200 display rows the view renders a window of up to 160 fixed-height rows. the worker is terminated when the input or filters change. fixtures in `src/utils/diff/__fixtures__/` cover identical, add-only, remove-only, modified, moved block, crlf vs lf, empty vs non-empty, trailing newline and unicode. an invariant test checks that the concatenated right-side rows equal `b`.
 
 ## keyboard shortcuts
 
@@ -141,7 +141,7 @@ one `keydown` listener on `window`, installed by `useKeyboardShortcuts`. `handle
 - stores at 90%, everything else at 80% lines, functions and statements, 75% branches
 - component behaviour: typing reaches the store after the debounce, copy hits the clipboard mock and toasts, format menu applies, add and close editors, theme toggle sets `data-theme`, font picker awaits the loader, compare renders rows and toggles mode, palette filters and executes, shortcuts sheet lists every shortcut, a 1 mb paste is a single store write, typing in one editor does not re-render another
 
-**end-to-end** (playwright, chromium desktop plus a pixel 7 profile for two specs, against `vite preview` on the production build): first interaction with zero non-localhost requests, format and copy, multi-editor compare, persistence across reload with theme, accent and font applied at `domcontentloaded`, shortcuts.
+**end-to-end** (playwright, chromium desktop, mobile emulation, firefox and webkit for selected specs, against `vite preview` on the production build): first interaction with zero non-localhost requests, format and copy, multi-editor compare, persistence across reload with theme, accent and font applied at `domcontentloaded`, shortcuts.
 
 ## adding a component
 

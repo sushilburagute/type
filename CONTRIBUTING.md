@@ -39,7 +39,7 @@ pnpm check
 playwright runs against the production build served by `vite preview`, never the dev server.
 
 ```sh
-pnpm exec playwright install chromium   # once
+pnpm exec playwright install chromium firefox webkit   # once
 pnpm build:e2e && pnpm e2e
 ```
 
